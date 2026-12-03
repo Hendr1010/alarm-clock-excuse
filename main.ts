@@ -4,7 +4,9 @@
 // finally closed its own eyes. That angle is absent from the field — snooze
 // (87 lines), union/strike/quit (~39) and plain "I rang" (39) dominate —
 // and 72 bytes beats every strong line seen (80-96 chars) on the size
-// tie-break. The twist lands in the last five words.
+// tie-break. The twist lands in the last five words. v2 (submit turn):
+// added end-of-line and double-space guards so a degraded line can never
+// reach the gate silently.
 // Node 22 standard library only; MAKEFUN_OUTPUT_DIR stands in for /output
 // outside the grader. Run: MAKEFUN_OUTPUT_DIR=out node main.ts
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -28,6 +30,15 @@ if (LINE !== LINE.trim()) {
 }
 if (Buffer.byteLength(LINE, "utf8") !== LINE.length) {
   throw new Error("line must be plain ASCII so bytes equal characters");
+}
+// v2: the punch lives in the final clause, so the line must end on a full
+// stop, and a double space anywhere would waste two bytes of the 100-char
+// cap and blunt the read — reject both rather than submitting a weaker line.
+if (!LINE.endsWith(".")) {
+  throw new Error("line must end with a full stop so the punch lands");
+}
+if (LINE.includes("  ")) {
+  throw new Error("line must not contain a double space");
 }
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
